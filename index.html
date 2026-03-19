@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LeadCapture Pro — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--bg2:#0f1117;--bg3:#161820;--orange:#f97316;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--yellow:#eab308;--text:#f0f1f5;--muted:#9ca3af;--border:rgba(255,255,255,.08)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Geist,sans-serif;min-height:100vh}
+.topbar{background:rgba(8,9,13,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-size:16px;font-weight:800}.logo span{color:var(--orange)}
+.badge{background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.3);color:var(--orange);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.main{max-width:1100px;margin:0 auto;padding:28px 24px}
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:80vh}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:400px;text-align:center}
+.login-title{font-size:24px;font-weight:800;margin-bottom:6px}
+.login-sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+.inp{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px 14px;color:var(--text);font-size:15px;font-family:Geist,sans-serif;outline:none;transition:border-color .15s;margin-bottom:12px}
+.inp:focus{border-color:var(--orange)}
+.inp::placeholder{color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:opacity .15s,transform .1s;width:100%}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn-p{background:var(--orange);color:#fff}
+.btn-s{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-r{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-g2{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.btn-sm{padding:7px 14px;font-size:13px;border-radius:8px;width:auto}
+.err{color:var(--red);font-size:13px;margin-top:8px;min-height:20px}
+/* ADMIN */
+.section-title{font-size:22px;font-weight:800;margin-bottom:4px}
+.section-sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat-v{font-size:28px;font-weight:800;line-height:1}
+.stat-l{font-size:12px;color:var(--muted);margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.card-title{font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block}
+.ig{margin-bottom:0}
+.full{grid-column:1/-1}
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid rgba(255,255,255,.04);font-size:14px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+/* BADGES */
+.status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.s-paid{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.s-free{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.s-inactive{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.plan{display:inline-block;background:rgba(249,115,22,.1);color:var(--orange);border:1px solid rgba(249,115,22,.2);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;text-transform:uppercase}
+.actions{display:flex;gap:6px}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:10px;padding:12px 18px;font-size:14px;font-weight:500;z-index:200;transform:translateY(120%);transition:transform .25s ease;max-width:360px}
+.toast.show{transform:translateY(0)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px}
+.dot-green{background:var(--green)}.dot-blue{background:var(--blue)}.dot-red{background:var(--red)}
+.loading{text-align:center;padding:40px;color:var(--muted)}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+select.inp option{background:var(--bg3);color:var(--text)}
+@media(max-width:768px){.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}}
+</style></head><body>
+
+<div class="topbar">
+  <div class="logo">Lead<span>Capture</span> Pro</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="badge">⚙️ Back-office</div>
+    <button class="btn btn-s btn-sm" id="logout-btn" style="display:none" onclick="logout()">Déconnexion</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-section">
+  <div class="login-card">
+    <div style="font-size:36px;margin-bottom:12px">🔐</div>
+    <div class="login-title">Accès Admin</div>
+    <div class="login-sub">LeadCapture Pro — Espace réservé</div>
+    <input class="inp" type="password" id="secret-input" placeholder="Mot de passe admin" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn btn-p" onclick="doLogin()">Se connecter</button>
+    <div class="err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="main" id="admin-section" style="display:none">
+  <div class="section-title">Tableau de bord clients</div>
+  <div class="section-sub" id="last-refresh">Chargement...</div>
+
+  <!-- Stats -->
+  <div class="stats" id="stats-grid">
+    <div class="stat"><div class="stat-v" id="st-total">—</div><div class="stat-l">Total clients</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--green)" id="st-paid">—</div><div class="stat-l">Actifs payants</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--blue)" id="st-free">—</div><div class="stat-l">Clients gratuits</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--red)" id="st-inactive">—</div><div class="stat-l">Inactifs</div></div>
+  </div>
+
+  <!-- Inviter un client -->
+  <div class="card">
+    <div class="card-title">➕ Inviter un client</div>
+    <div class="form-grid">
+      <div class="ig">
+        <label class="lbl">Email *</label>
+        <input class="inp" id="inv-email" type="email" placeholder="marie@entreprise.com">
+      </div>
+      <div class="ig">
+        <label class="lbl">Nom</label>
+        <input class="inp" id="inv-name" placeholder="Marie Bernard">
+      </div>
+      <div class="ig">
+        <label class="lbl">Plan</label>
+        <select class="inp" id="inv-plan">
+          <option value="free">🆓 Gratuit</option>
+          <option value="solo">Solo — 29€/mois</option>
+          <option value="pro" selected>Pro — 49€/mois</option>
+          <option value="business">Business — 99€/mois</option>
+        </select>
+      </div>
+      <div class="ig">
+        <label class="lbl">Durée (jours, 0 = illimitée)</label>
+        <input class="inp" id="inv-days" type="number" placeholder="0" value="0" min="0">
+      </div>
+      <div class="ig full">
+        <label class="lbl">Notes internes</label>
+        <input class="inp" id="inv-notes" placeholder="Ex: Contact salon Viva Tech, client potentiel Q2...">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-p btn-sm" onclick="inviteClient()" id="inv-btn">📧 Envoyer l'invitation</button>
+      <div class="err" id="inv-err" style="margin:0"></div>
+    </div>
+  </div>
+
+  <!-- Liste clients -->
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span>👥 Clients (<span id="client-count">0</span>)</span>
+      <button class="btn btn-s btn-sm" onclick="loadClients()">🔄 Actualiser</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Statut</th>
+            <th>Plan</th>
+            <th>Essai</th>
+            <th>Inscrit le</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="clients-tbody">
+          <tr><td colspan="7" class="loading">Chargement...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://leadcapturepro-production.up.railway.app';
+let adminSecret = '';
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderLeftColor = type === 'err' ? 'var(--red)' : type === 'warn' ? 'var(--yellow)' : 'var(--orange)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function doLogin() {
+  const secret = document.getElementById('secret-input').value.trim();
+  if (!secret) return;
+  adminSecret = secret;
+  loadClients();
+}
+
+async function loadClients() {
+  document.getElementById('login-err').textContent = '';
+  try {
+    const r = await fetch(API + '/api/auth/clients', {
+      headers: { 'x-admin-secret': adminSecret }
+    });
+    if (r.status === 401) {
+      adminSecret = '';
+      document.getElementById('login-err').textContent = '❌ Mot de passe incorrect';
+      return;
+    }
+    const clients = await r.json();
+
+    // Afficher l'admin
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('admin-section').style.display = 'block';
+    document.getElementById('logout-btn').style.display = 'flex';
+    document.getElementById('last-refresh').textContent = 'Dernière mise à jour : ' + new Date().toLocaleString('fr-FR');
+
+    // Stats
+    const paid = clients.filter(c => c.status === 'active_paid').length;
+    const free = clients.filter(c => c.status === 'active_free').length;
+    const inactive = clients.filter(c => c.status === 'inactive').length;
+    document.getElementById('st-total').textContent = clients.length;
+    document.getElementById('st-paid').textContent = paid;
+    document.getElementById('st-free').textContent = free;
+    document.getElementById('st-inactive').textContent = inactive;
+    document.getElementById('client-count').textContent = clients.length;
+
+    // Tableau
+    const tbody = document.getElementById('clients-tbody');
+    if (!clients.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty">Aucun client pour l'instant</td></tr>';
+      return;
+    }
+    tbody.innerHTML = clients.map(c => {
+      const statusBadge = {
+        active_paid: '<span class="status s-paid"><span class="dot dot-green"></span>Actif payant</span>',
+        active_free: '<span class="status s-free"><span class="dot dot-blue"></span>Gratuit</span>',
+        inactive: '<span class="status s-inactive"><span class="dot dot-red"></span>Inactif</span>',
+      }[c.status] || c.status;
+
+      const trial = c.trialEndsAt
+        ? '<span style="color:var(--yellow);font-size:12px">⏱ ' + new Date(c.trialEndsAt).toLocaleDateString('fr-FR') + '</span>'
+        : (c.trialDays === 0 ? '<span style="color:var(--muted);font-size:12px">Illimité</span>' : '');
+
+      const created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('fr-FR') : '—';
+
+      const actions = c.status !== 'inactive'
+        ? '<button class="btn btn-r btn-sm" onclick="revokeClient('' + c.email + '')">🚫 Révoquer</button>' +
+          '<button class="btn btn-s btn-sm" onclick="resendInvite('' + c.email + '','' + (c.name||'') + '')">📧 Renvoyer</button>'
+        : '<button class="btn btn-g2 btn-sm" onclick="activateClient('' + c.email + '')">✅ Réactiver</button>';
+
+      return '<tr>' +
+        '<td><div style="font-weight:600">' + (c.name||c.email) + '</div><div style="font-size:12px;color:var(--muted)">' + c.email + '</div></td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td><span class="plan">' + (c.plan||'—') + '</span></td>' +
+        '<td>' + trial + '</td>' +
+        '<td style="color:var(--muted);font-size:13px">' + created + '</td>' +
+        '<td style="color:var(--muted);font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.notes||'') + '</td>' +
+        '<td><div class="actions">' + actions + '</div></td>' +
+        '</tr>';
+    }).join('');
+  } catch(err) {
+    toast('Erreur réseau: ' + err.message, 'err');
+  }
+}
+
+async function inviteClient() {
+  const email = document.getElementById('inv-email').value.trim();
+  const name = document.getElementById('inv-name').value.trim();
+  const plan = document.getElementById('inv-plan').value;
+  const days = parseInt(document.getElementById('inv-days').value) || 0;
+  const notes = document.getElementById('inv-notes').value.trim();
+  const errEl = document.getElementById('inv-err');
+  errEl.textContent = '';
+
+  if (!email) { errEl.textContent = 'Email requis'; return; }
+
+  const btn = document.getElementById('inv-btn');
+  btn.textContent = '⏳ Envoi...'; btn.disabled = true;
+
+  try {
+    const r = await fetch(API + '/api/auth/invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name, plan, trialDays: days, notes, adminSecret })
+    });
+    const d = await r.json();
+    if (!r.ok) { errEl.textContent = d.error || 'Erreur'; return; }
+    toast('✅ Invitation envoyée à ' + email + ' !');
+    document.getElementById('inv-email').value = '';
+    document.getElementById('inv-name').value = '';
+    document.getElementById('inv-notes').value = '';
+    document.getElementById('inv-days').value = '0';
+    await loadClients();
+  } catch(err) {
+    errEl.textContent = 'Erreur: ' + err.message;
+  } finally {
+    btn.textContent = '📧 Envoyer l\'invitation'; btn.disabled = false;
+  }
+}
+
+async function revokeClient(email) {
+  if (!confirm('Révoquer l\'accès de ' + email + ' ?')) return;
+  const r = await fetch(API + '/api/auth/revoke', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, adminSecret })
+  });
+  if (r.ok) { toast('🚫 Accès révoqué pour ' + email); await loadClients(); }
+  else toast('Erreur', 'err');
+}
+
+async function activateClient(email) {
+  const r = await fetch(API + '/api/auth/activate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, status: 'active_free', adminSecret })
+  });
+  if (r.ok) { toast('✅ Client réactivé : ' + email); await loadClients(); }
+  else toast('Erreur', 'err');
+}
+
+async function resendInvite(email, name) {
+  const r = await fetch(API + '/api/auth/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name, adminSecret })
+  });
+  if (r.ok) toast('📧 Lien renvoyé à ' + email);
+  else toast('Erreur', 'err');
+}
+
+function logout() {
+  adminSecret = '';
+  document.getElementById('login-section').style.display = 'flex';
+  document.getElementById('admin-section').style.display = 'none';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('secret-input').value = '';
+}
+</script>
+</body></html>
